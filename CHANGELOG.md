@@ -4,6 +4,21 @@ All notable changes to VertexOS are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.0-rc.1] — 2026-12-16
+
+### Added
+
+- **AI Agent Mode (`/api/agent`, `AgentPanel`).** Streaming SSE agent loop with structured tools (`read_file`, `list_directory`, `create_file`, `edit_file`, `delete_file`, `search_project`, `check_diagnostics`, `run_validation`), sandboxed path-traversal protection, secret redaction, destructive-action confirmation, and `AbortSignal` cancellation.
+- **Code + Agent IDE Mode (`WorkspaceIDE`).** Toggle between Visual and Code + Agent modes in `/studio/editor`, featuring a collapsible file explorer, live code editor, and Desktop / Tablet / Mobile viewport switching.
+- **Expanded AI Providers.** Added native **OpenAI** (`gpt-4o-mini`) and **Anthropic Claude** (`claude-3-5-sonnet-latest`) presets alongside OpenRouter, NVIDIA NIM, DeepInfra, Google Gemini, Ollama, and custom endpoints.
+- **Project Snapshots & Version History.** Added local-first snapshot storage (`saveSnapshot`, `loadSnapshots`, `deleteSnapshot`) to save and restore previous project versions.
+- **Automated Tests & CI.** Added unit tests for agent permissions and tools (`tests/agent.test.ts`) and a GitHub Actions workflow (`.github/workflows/ci.yml`).
+
+### Fixed
+
+- Improved landing page (`/`) text contrast on dark surfaces.
+- Preserved the original prompt when approving destructive agent tool confirmations.
+
 ## [1.0.0] — 2026-06-12
 
 The first public release: the full brief → design brief → website → edit → export loop.
