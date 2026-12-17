@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --experimental-strip-types --test tests/agent.test.ts"
+    "test": "npx tsc --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck --outDir .test-dist tests/agent.test.ts && node --test .test-dist/tests/agent.test.js && rm -rf .test-dist"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.6",
