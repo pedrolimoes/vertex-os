@@ -20,6 +20,7 @@ import {
   EyeOff,
   FileText,
   Globe,
+  History,
   ImageIcon,
   Layers,
   LayoutTemplate,
@@ -54,7 +55,16 @@ import { WorkspaceIDE } from "@/components/studio-mode/workspace-ide";
 import type { ProjectFiles } from "@/lib/agent/types";
 import { DESIGN_SYSTEMS } from "@/lib/discovery";
 import { putImage, resolveImageRefs } from "@/lib/idb-images";
-import { getProject, loadProjects, loadSettings, saveProject } from "@/lib/storage";
+import {
+  deleteSnapshot,
+  getProject,
+  loadProjects,
+  loadSettings,
+  loadSnapshots,
+  saveProject,
+  saveSnapshot,
+  type ProjectSnapshot,
+} from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import type {
   BlueprintItem,
@@ -226,6 +236,8 @@ function EditorInner() {
   const [viewport, setViewport] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [workspaceMode, setWorkspaceMode] = useState<"visual" | "ide">("visual");
   const [projectFiles, setProjectFiles] = useState<ProjectFiles>({});
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [snapshots, setSnapshots] = useState<ProjectSnapshot[]>([]);
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -583,6 +595,15 @@ function EditorInner() {
               <Smartphone className="h-3.5 w-3.5" />
             </button>
           </div>
+          <PremiumButton
+            size="sm"
+            onClick={() => {
+              setSnapshots(loadSnapshots(project.id));
+              setHistoryOpen(true);
+            }}
+          >
+            <History className="h-3.5 w-3.5" /> History
+          </PremiumButton>
           <PremiumButton size="sm" variant="accent" onClick={() => setAiOpen((v) => !v)}>
             <Sparkles className="h-3.5 w-3.5" /> AI Edit
           </PremiumButton>
@@ -1112,6 +1133,79 @@ function EditorInner() {
         </div>
       </div>
       )}
+
+      {/* ================= Version History & Revert ================= */}
+      <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Version History</DialogTitle>
+            <DialogDescription>
+              Save snapshots or revert {project.name} to a previous version.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="flex justify-end">
+              <PremiumButton
+                size="sm"
+                variant="accent"
+                onClick={() => {
+                  saveSnapshot(project, `Manual snapshot (${new Date().toLocaleTimeString()})`);
+                  setSnapshots(loadSnapshots(project.id));
+                }}
+              >
+                <Plus className="h-3.5 w-3.5" /> Save snapshot now
+              </PremiumButton>
+            </div>
+            {snapshots.length === 0 ? (
+              <p className="rounded-lg border border-hairline bg-white/[0.02] p-4 text-center text-xs text-white/50">
+                No snapshots yet. Save a snapshot before making major changes.
+              </p>
+            ) : (
+              <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                {snapshots.map((snap) => (
+                  <div
+                    key={snap.id}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-hairline bg-white/[0.03] px-3 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-medium text-white/90">
+                        {snap.label}
+                      </div>
+                      <div className="font-mono text-[10px] text-white/45">
+                        {new Date(snap.createdAt).toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        onClick={() => {
+                          saveSnapshot(project, "Auto-backup before revert");
+                          saveProject(snap.project);
+                          setProject(snap.project);
+                          setSnapshots(loadSnapshots(project.id));
+                          setHistoryOpen(false);
+                        }}
+                        className="rounded border border-teal-400/30 bg-teal-400/10 px-2.5 py-1 text-[11px] font-medium text-teal-300 hover:bg-teal-400/20"
+                      >
+                        Revert
+                      </button>
+                      <button
+                        onClick={() => {
+                          deleteSnapshot(project.id, snap.id);
+                          setSnapshots(loadSnapshots(project.id));
+                        }}
+                        aria-label="Delete snapshot"
+                        className="rounded p-1 text-white/40 hover:bg-white/10 hover:text-red-300"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* ================= Live AI editor ================= */}
       <AnimatePresence>
