@@ -41,12 +41,14 @@ export function AgentPanel({ files, onFilesUpdated }: AgentPanelProps) {
   const [activities, setActivities] = React.useState<ActivityItem[]>([]);
   const [pendingConfirm, setPendingConfirm] = React.useState<AgentToolCall | null>(null);
   const abortRef = React.useRef<AbortController | null>(null);
+  const lastPromptRef = React.useRef<string>("");
 
   const runAgent = async (
     userPrompt: string,
     approvedDestructiveIds: string[] = []
   ) => {
     if (!userPrompt.trim() || running) return;
+    lastPromptRef.current = userPrompt;
     setRunning(true);
     setStatus("Starting agent...");
     setPlan([]);
@@ -257,7 +259,7 @@ export function AgentPanel({ files, onFilesUpdated }: AgentPanelProps) {
           </p>
           <div className="mt-2 flex gap-2">
             <button
-              onClick={() => runAgent(prompt, [pendingConfirm.id])}
+              onClick={() => runAgent(lastPromptRef.current, [pendingConfirm.id])}
               className="rounded bg-amber-500 px-2.5 py-1 font-medium text-black hover:bg-amber-400"
             >
               Approve
