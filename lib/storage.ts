@@ -113,3 +113,41 @@ export function loadMcpServers(): McpServerConfig[] {
 export function saveMcpServers(servers: McpServerConfig[]) {
   write(KEYS.mcp, servers);
 }
+
+/* ==========================================================================
+   Project Snapshots / Version History
+   ========================================================================== */
+
+export interface ProjectSnapshot {
+  id: string;
+  projectId: string;
+  label: string;
+  createdAt: string;
+  project: SiteProject;
+}
+
+const SNAPSHOT_PREFIX = "vss:snapshots:";
+const MAX_SNAPSHOTS_PER_PROJECT = 20;
+
+export function loadSnapshots(projectId: string): ProjectSnapshot[] {
+  return read<ProjectSnapshot[]>(`${SNAPSHOT_PREFIX}${projectId}`, []);
+}
+
+export function saveSnapshot(project: SiteProject, label = "Manual snapshot"): ProjectSnapshot {
+  const existing = loadSnapshots(project.id);
+  const snap: ProjectSnapshot = {
+    id: `snap_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    projectId: project.id,
+    label,
+    createdAt: new Date().toISOString(),
+    project: JSON.parse(JSON.stringify(project)) as SiteProject,
+  };
+  const next = [snap, ...existing].slice(0, MAX_SNAPSHOTS_PER_PROJECT);
+  write(`${SNAPSHOT_PREFIX}${project.id}`, next);
+  return snap;
+}
+
+export function deleteSnapshot(projectId: string, snapshotId: string) {
+  const next = loadSnapshots(projectId).filter((s) => s.id !== snapshotId);
+  write(`${SNAPSHOT_PREFIX}${projectId}`, next);
+}

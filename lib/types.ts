@@ -1,5 +1,7 @@
 /** Identity of a model provider the user can bring a key for. */
 export type ProviderId =
+  | "openai"
+  | "anthropic"
   | "nvidia-nim"
   | "deepinfra"
   | "openrouter"

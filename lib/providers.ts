@@ -15,6 +15,28 @@ export interface ProviderMeta {
 
 export const PROVIDERS: ProviderMeta[] = [
   {
+    id: "openai",
+    name: "OpenAI",
+    tagline: "GPT-4o, o3-mini, and OpenAI models",
+    defaultBaseUrl: "https://api.openai.com/v1",
+    defaultModel: "gpt-4o-mini",
+    needsKey: true,
+    needsBaseUrl: false,
+    keyHint: "sk-...",
+    docsUrl: "https://platform.openai.com",
+  },
+  {
+    id: "anthropic",
+    name: "Anthropic Claude",
+    tagline: "Claude 3.5 / 3.7 Sonnet via OpenAI-compatible endpoint",
+    defaultBaseUrl: "https://api.anthropic.com/v1",
+    defaultModel: "claude-3-5-sonnet-latest",
+    needsKey: true,
+    needsBaseUrl: false,
+    keyHint: "sk-ant-...",
+    docsUrl: "https://console.anthropic.com",
+  },
+  {
     id: "nvidia-nim",
     name: "NVIDIA NIM",
     tagline: "GPU-accelerated inference from build.nvidia.com",
